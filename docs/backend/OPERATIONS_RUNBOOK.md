@@ -6,7 +6,7 @@ For whoever runs GigsHive in staging or production. Production readiness work (b
 
 | Process | Command | Notes |
 |---|---|---|
-| Web | PHP-FPM behind nginx | `/up` is the framework health check; `GET /api/v1/ping` proves routing and the response envelope. |
+| Web | PHP-FPM behind nginx | `GET /health` (alive), `GET /ready` (database and Redis checked; 503 if one fails) and `/up` sit at the root; `GET /api/v1/ping` proves routing and the response envelope. |
 | Queue worker | `php artisan queue:work --queue=payments,notifications,default --tries=3 --sleep=1` | Queues: `payments` (webhook processing, high priority), `notifications` (emails), `default`. Run at least one worker; restart workers on every deploy (`php artisan queue:restart`). |
 | Scheduler | `php artisan schedule:work` (or a one-minute cron running `schedule:run`) | Required. Without it escrow never auto-releases and payouts never send. Run exactly one scheduler; every task also uses `onOneServer` and `withoutOverlapping`. |
 | Database | MySQL 8 | All money state lives here. Back it up (section 6). |
@@ -51,7 +51,7 @@ Every command can be run by hand (`php artisan <name>`), and is safe to repeat.
 2. Put the app in maintenance mode only if the release has a long migration (`php artisan down`).
 3. Deploy the new release, then run `php artisan migrate --force`. Migrations are written to be additive; a release that drops or renames a column needs a two-step deploy.
 4. `php artisan config:cache && php artisan route:cache && php artisan event:cache`, then `php artisan queue:restart`.
-5. Check `/up`, `GET /api/v1/ping`, and `GET /admin/reconciliation` as a Finance or Super Admin user (`healthy: true`).
+5. Check `/ready`, `GET /api/v1/ping`, and `GET /admin/reconciliation` as a Finance or Super Admin user (`healthy: true`).
 6. Watch logs and the failed-webhook count for 15 minutes.
 
 **Roll back.** Redeploy the previous release and run `queue:restart`. Do not roll back migrations that added columns; the old code ignores them. If a release changed money behaviour, stop the scheduler first (section 5) so no payout or release runs mid-rollback.
@@ -85,7 +85,7 @@ Every command can be run by hand (`php artisan <name>`), and is safe to repeat.
 
 ## 7. Monitoring (alerts to wire in GH-064)
 
-Alert on: any non-200 from `/up`; queue backlog on `payments` for over 5 minutes; failed webhook events greater than 0; any `healthy: false` from the reconciliation report (call it every 15 minutes with a service staff account); payouts PROCESSING for over 24 hours; log lines at `critical` level (for example `payout.amount_mismatch`, `contracts.funded_but_not_pending`); elevated 5xx. Every response carries a `request_id`; logs carry the same id, so a user's screenshot of an error finds the log line.
+Alert on: any non-200 from `/ready`; queue backlog on `payments` for over 5 minutes; failed webhook events greater than 0; any `healthy: false` from the reconciliation report (call it every 15 minutes with a service staff account); payouts PROCESSING for over 24 hours; log lines at `critical` level (for example `payout.amount_mismatch`, `contracts.funded_but_not_pending`); elevated 5xx. Every response carries a `request_id`; logs carry the same id, so a user's screenshot of an error finds the log line.
 
 ## 8. Open decisions
 
