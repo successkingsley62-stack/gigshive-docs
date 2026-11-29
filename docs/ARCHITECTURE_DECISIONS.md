@@ -33,10 +33,10 @@ These decisions are final for the MVP. Change one only by editing this file in a
 
 | # | Decision |
 |---|---|
-| D16 | Two Next.js apps (App Router) in one pnpm and Turborepo monorepo: `apps/web` (marketplace) and `apps/admin` (staff console), deployed separately on separate domains. TypeScript strict. Node 24 LTS, React 19, current stable Next.js at kickoff. |
-| D17 | Server-held session. Each app keeps the Sanctum token on the server and sets an HttpOnly, Secure, SameSite=Lax cookie. Marketplace: 7 days idle, 30 absolute. Console: 30 minutes idle, 8 hours absolute, mandatory OTP. No client refresh; a 401 returns to login with the destination restored. |
-| D18 | Types are generated from the OpenAPI document into `packages/api-client` and never hand-edited. Until an endpoint exists, the frontend develops against mocks of the shapes in the Data and State Design. |
-| D19 | TanStack Query for server state, Zod and React Hook Form for forms, Tailwind with headless primitives, WCAG 2.1 AA. Restricted data (identity numbers, account numbers, OTPs, signed URLs) is memory only and never logged. |
+| D16 | **Amended 29 Nov 2026 (ADR 0001 in the frontend repo; was: two Next.js apps in a pnpm and Turborepo monorepo).** One Laravel application (Blade, Livewire, Alpine, Tailwind) that serves two surfaces from one codebase: the marketplace (`APP_SURFACE=web`) and the staff console (`APP_SURFACE=admin`). Each surface is a separate deployment with its own domain, `.env`, `APP_KEY` and session cookie. PHP 8.3 or newer, Laravel 13, Livewire 4, Pest 4, Larastan and Pint. Assets are built off the server. The frontend calls `/api/v1` from the server only. It has no business database, only Laravel sessions, cache and jobs tables. The Next.js repository is a read-only reference. |
+| D17 | Server-held session (unchanged in substance). Each surface keeps the Sanctum token in the encrypted Laravel session and sets an HttpOnly, Secure, SameSite=Lax cookie; CSRF protects every state-changing request. Marketplace: 7 days idle, 30 absolute. Console: 30 minutes idle, 8 hours absolute, mandatory OTP. No client refresh; a 401 returns to login with the destination restored. |
+| D18 | **Amended 29 Nov 2026 (was: generated TypeScript client and MSW mocks).** The backend `openapi/openapi.json` is mirrored into `spec/` and stays the only source of truth for shapes. Each `Features/*/Api` class is typed against it, and contract tests fail on drift. Until an endpoint exists, the frontend develops against fixtures under `tests/Fixtures/api` served by `ApiFake`, using the shapes in the Data and State Design. |
+| D19 | **Amended 29 Nov 2026 (was: TanStack Query, Zod and React Hook Form).** Livewire for interactive state, Laravel Form Requests for validation, Tailwind and Alpine for UI, WCAG 2.1 AA. Restricted data (identity numbers, account numbers, OTPs, signed URLs) is never stored beyond the request, never placed in a Livewire public property, a URL or a log line. The API token never reaches the browser. |
 | D20 | English only at launch, with all copy externalised. Cookieless page-level analytics, no session replay. Sentry with a scrubbing filter. |
 | D21 | Budgets: LCP at most 2.5 s, INP at most 200 ms, CLS at most 0.1, first-load JS at most 170 KB gzipped on public pages. Coverage: 100 percent branches for money, state machines and availableActions; 80 percent shared packages; 70 percent features. |
 
@@ -53,6 +53,6 @@ These decisions are final for the MVP. Change one only by editing this file in a
 
 **Backend, Slice 0 and A:** repo and Docker setup, CI with style, static analysis, tests and OpenAPI publishing; shared kernel (envelope, errors, ULIDs, money); Identity (register, OTP, login, `/me` with abilities and permissions); staff RBAC and audit log.
 
-**Frontend, Slice 0 and A:** monorepo and CI, both app shells, design tokens and base components, generated API client and mocks, session proxy, register, OTP, login, reset, session bootstrap, profile switcher, staff login with OTP.
+**Frontend, Slice 0 and A:** Laravel app and CI, both surface shells (`web` and `admin`), design tokens and base components, API client typed against the OpenAPI file with fixtures, server session, register, OTP, login, reset, session bootstrap, profile switcher, staff login with OTP.
 
 **Both, week 1:** agree the OpenAPI skeleton for `/auth/*` and `/me`, then each side builds against it.

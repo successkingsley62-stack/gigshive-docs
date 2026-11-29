@@ -24,14 +24,14 @@ First actions:
 Read in this order:
 
 1. `docs/ARCHITECTURE_DECISIONS.md`.
-2. `docs/frontend/GigsHive_Frontend_Engineering_Blueprint_v1_1.md`. Two apps (`apps/web`, `apps/admin`), session, API client, errors.
+2. `docs/frontend/GigsHive_Frontend_Engineering_Blueprint_v1_1.md`. Session, API client, errors. Its stack and folder sections describe the original Next.js plan; the Laravel decision (D16 to D19) replaces them, and `docs/frontend/LARAVEL_ADDENDUM.md` maps the tickets. Its rules (money, security, error display, states) still apply.
 3. `docs/frontend/GigsHive_Frontend_Data_and_State_Design_v1_1.md`. Types, routes (section 6), state, money helpers.
 4. `docs/frontend/GigsHive_Frontend_MVP_Scope_Implementation_Plan_v1_1.md`. Slices and tickets (FE-nnn).
 5. `brand/README.md` for tokens, logo, icons and images. `design/public-site/README.md` and `design/public-site/PAGES_AND_ERRORS.md` for every page and the error rule. Open the design canvas for the live boards.
 
 First actions:
 
-- Slice 0: monorepo, CI, Tailwind tokens from `brand/`, shared components (header, footer, sidebar, top bar), API client from the OpenAPI file, and mocks so work does not wait for the backend.
+- Slice 0: Laravel app, CI, Tailwind tokens from `brand/`, shared components (header, footer, sidebar, top bar), API client typed against the OpenAPI file, and fixtures so work does not wait for the backend.
 - Build the public pages and the system pages (404, 403, 500, 503) first so the site can launch early. Then Slice A (auth), B (profiles), and continue in order.
 - Production error rule: never show server messages, codes or stack traces. Show app copy, plus a short reference for 5xx.
 - Sample content in the design is only sample. Fee rates, support email and legal text come from the API or the company.
