@@ -60,3 +60,8 @@ SCREENING_ANSWER_REQUIRED (422), QUESTIONS_LOCKED (409), ATTACHMENT_LIMIT_EXCEED
 - Contract amount source for an unpriced application: the agreed amount supplied at acceptance (no change to `proposals.amount_kobo`).
 
 The full request list with reasons is in `docs/frontend/GigsHive_Frontend_Data_and_State_Design_v1_1.md`, Appendix C.2.
+
+## Job list paging (found building FE-029, 29 November 2026)
+
+- `GET /jobs` pages by number: `meta` is `{total, page, per_page}`. The plan's "cursor list" wording and the early fixtures (`meta.next_cursor`) were wrong for jobs; the frontend fixtures are now corrected. The workers fixtures still carry `next_cursor` and `GET /workers` takes no paging at all, so check that endpoint before building worker discovery.
+- The OpenAPI declares no query parameters for `GET /jobs`. The real ones are in D-143 (`docs/backend/V1_2_BACKEND_DECISIONS.md`). Backend action: declare them in the spec so the frontend can stop reading controller code.
